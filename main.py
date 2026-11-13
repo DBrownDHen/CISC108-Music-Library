@@ -7,7 +7,7 @@ set_site_information(
     author = "Dawson Brown",
     description = "This website allows you to create songs, playlists, and add songs to the playlists you make.",
     sources = ["https://www.digitalocean.com/community/tutorials/python-convert-time-hours-minutes-seconds",
-               "drafter-edu.github.io"],
+               "https://drafter-edu.github.io"],
     planning = ["Ideation-Phase.pdf", "Design-Phase.pdf"],
     links = ["https://github.com/DBrownDHen/CISC108-Music-Library"]
 )
