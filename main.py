@@ -397,13 +397,12 @@ def evaluate_playlist(state: State, playlist_name: str) -> Page:
             playlist_exists = True
     if playlist_exists:
         state.status = "A playlist with this name already exists. Please try again."
-        return index(state)
-    elif not playlist_name:
+    elif not playlist_name.strip():
         state.status = "Playlist must have a name. Please try again."
-        return index(state)
     else:
         new_playlist = Playlist(playlist_name, [])
         return add_playlist(state, new_playlist)
+    return index(state)
 
 @route
 def add_playlist(state: State, new_playlist: Playlist) -> Page:
