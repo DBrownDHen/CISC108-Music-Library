@@ -8,11 +8,12 @@ set_site_information(
     description = "This website allows you to create songs, playlists, and add songs to the playlists you make.",
     sources = ["https://www.digitalocean.com/community/tutorials/python-convert-time-hours-minutes-seconds",
                "https://drafter-edu.github.io"],
-    planning = ["Ideation-Phase.pdf", "Design-Phase.pdf"],
+    planning = ["Ideation-Phase.pdf", "Design-Phase.pdf", "Feedback-Phase.pdf", "Update-Phase.pdf"],
     links = ["https://github.com/DBrownDHen/CISC108-Music-Library"]
 )
 hide_debug_information()
 set_website_framed(False)
+set_website_style("98")
 
 GENRES = [
     "Alternative",
@@ -306,13 +307,16 @@ def create_song_list(playlist: Playlist) -> PageContent:
     if playlist.songs:
         for song in playlist.songs:
             list.append(
-                Div(Row(
+                [
                     song.name,
                     seconds_to_time(song.duration),
                     Button("Details", "song_details", [Argument("song_name", song.name)]),
-                    style_gap="150px", style_justify_content="space-between")
-                    )
-                )
+                    #style_gap="150px", style_justify_content="space-between")
+                    ])
+                #Div(Row(
+                #    
+                 #   )
+                #)
         return Table(list, "")
     return ["There are no songs in this playlist."]
 
@@ -434,8 +438,42 @@ def create_song(state: State) -> Page:
             Header("Create New Song"),
             Row("Name:", TextBox("song_name", "")),
             Row("Artists:", TextBox("song_artists", "")),
-            Row("Duration:", TextBox("song_duration", "")),
+            Row("Duration:", TextBox("song_duration", ""), "(00:00:00)"),
             Row("Genre:", SelectBox("song_genre", GENRES, "Unclassified")),
+            Button("Create", "evaluate_song"),
+            Button("Cancel", "cancel")
+        ],
+        )
+
+@route
+def invalid_song(state: State,
+                  song_name: str,
+                  song_artists: str,
+                  song_duration: str,
+                  song_genre: str) -> Page:
+    """
+        Similar to the "create_song" route, this function allows the user to
+        fix any of the details of a new song that returned to be invalid.
+
+        Args:
+            state (State): The state of the website and the values carried over from page to page.
+            song_name (str): The given name of the new song.
+            song_artists (str): The given artists of the new song.
+            song_duration (str): The given duration of the new song.
+            song_genre (str): The given genre of the new song.
+        
+        Returns:
+            Page: The content on the website.
+    """
+    return Page(
+        state,
+        [
+            Header("Create New Song"),
+            state.status,
+            Row("Name:", TextBox("song_name", song_name)),
+            Row("Artists:", TextBox("song_artists", song_artists)),
+            Row("Duration:", TextBox("song_duration", song_duration), "(00:00:00)"),
+            Row("Genre:", SelectBox("song_genre", GENRES, song_genre)),
             Button("Create", "evaluate_song"),
             Button("Cancel", "cancel")
         ],
@@ -470,24 +508,20 @@ def evaluate_song(state: State,
             song_exists = True
     if song_exists:
         state.status = "A song with this name already exists. Please try again."
-        return index(state)
-    elif not song_name:
+    elif not song_name.strip():
         state.status = "Song must have a name. Please try again."
-        return index(state)
-    elif not song_artists:
+    elif not song_artists.strip():
         state.status = "Song artists cannot be empty. Please try again."
-        return index(state)
     elif not song_duration:
         state.status = "Song duration cannot be empty. Please try again."
-        return index(state)
     elif time_to_seconds(song_duration) == None:
         state.status = "Song duration must be formatted properly (00:00:00). Please try again."
-        return index(state)
     else:
         new_song = Song(
             song_name, song_artists, time_to_seconds(song_duration), song_genre
         )
         return add_song(state, new_song)
+    return invalid_song(state, song_name, song_artists, song_duration, song_genre)
 
 @route
 def add_song(state: State, new_song: Song) -> Page:
